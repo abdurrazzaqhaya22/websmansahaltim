@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Lora } from "next/font/google";
+import { Lexend, Lora } from "next/font/google";
 import "./globals.css";
 
-const sans = Plus_Jakarta_Sans({
+const sans = Lexend({
   subsets: ["latin"],
-  variable: "--font-sans",
+  variable: "--font-lexend",
   display: "swap",
 });
 
@@ -45,7 +45,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="id" className={`${sans.variable} ${serif.variable}`}>
-      <body className="min-h-screen flex flex-col bg-white text-slate-900 selection:bg-slate-900 selection:text-white antialiased">
+      <body className="min-h-screen flex flex-col bg-white text-slate-900 selection:bg-[#0068f0] selection:text-white antialiased">
         {children}
       </body>
     </html>

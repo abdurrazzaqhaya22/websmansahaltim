@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-sans), system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-lexend), system-ui, -apple-system, sans-serif;
   --font-serif: var(--font-serif), Georgia, Cambria, "Times New Roman", Times, serif;
 }
 
@@ -16,7 +16,7 @@
 body {
   background-color: #FFFFFF;
   color: #0f172a;
-  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-lexend), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -74,4 +74,147 @@ body {
   font-style: italic;
   color: #4b5563;
   margin: 1rem 0;
+}
+
+/* ==========================================================
+   Tampilan publik: langit biru + elemen 3D.
+   Palet slate digeser ke biru hanya di dalam .smansa-app,
+   sehingga panel admin tidak ikut berubah.
+   ========================================================== */
+.smansa-app {
+  --color-slate-50: #f3f9ff;
+  --color-slate-100: #e4f1ff;
+  --color-slate-200: #d3e6fb;
+  --color-slate-300: #b4d2f3;
+  --color-slate-400: #56709a;
+  --color-slate-500: #4a638c;
+  --color-slate-600: #3c5480;
+  --color-slate-700: #2b4170;
+  --color-slate-800: #1a2c5b;
+  --color-slate-900: #0d1b47;
+  --color-slate-950: #081235;
+  --sky: #0068f0;
+  color: var(--color-slate-900);
+  background: linear-gradient(160deg, #f2f8ff 0%, #dcedff 55%, #e9f4ff 100%) fixed;
+}
+
+.smansa-app :focus-visible {
+  outline: 3px solid #0068f0;
+  outline-offset: 3px;
+}
+
+.card-soft {
+  background: rgb(255 255 255 / 0.86);
+  border: 1px solid #fff;
+  border-radius: 1.75rem;
+  box-shadow: 0 1px 2px rgb(25 80 160 / 0.06), 0 14px 32px -14px rgb(25 90 190 / 0.22);
+}
+
+.sky-panel {
+  background: linear-gradient(170deg, #8fcbff 0%, #bfe1ff 48%, #e6f4ff 100%);
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.6), 0 18px 40px -20px rgb(20 90 190 / 0.4);
+}
+
+/* Tombol tebal yang tertekan saat diklik */
+.btn-3d {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0.75rem 1.75rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(180deg, #1a7cff, #0068f0);
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.35), 0 5px 0 #0049ad, 0 14px 22px -8px rgb(0 80 200 / 0.5);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.2s ease;
+}
+.btn-3d:hover { filter: brightness(1.06); }
+.btn-3d:active {
+  transform: translateY(4px);
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.3), 0 1px 0 #0049ad;
+}
+.btn-3d.btn-light {
+  color: #0d1b47;
+  background: linear-gradient(180deg, #fff, #f0f7ff);
+  box-shadow: inset 0 2px 0 #fff, 0 5px 0 #b9d7f7, 0 14px 22px -10px rgb(20 80 170 / 0.35);
+}
+.btn-3d.btn-light:active { box-shadow: 0 1px 0 #b9d7f7; }
+.btn-3d.btn-sm { min-height: 42px; padding: 0.5rem 1.2rem; font-size: 0.8rem; }
+
+/* Bola ikon mengilap */
+/* Di layer agar utilitas seperti hidden tetap berlaku */
+@layer components {
+  .orb { display: grid; }
+}
+.orb {
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 999px;
+  color: #fff;
+  box-shadow: inset 0 6px 10px rgb(255 255 255 / 0.45), inset 0 -8px 12px rgb(0 0 0 / 0.14), 0 10px 16px -6px var(--orb-shadow, rgb(0 80 200 / 0.5));
+}
+.orb.orb-xl { width: 8rem; height: 8rem; }
+.orb-blue { background: linear-gradient(160deg, #56a8ff, #0068f0); }
+.orb-violet { background: linear-gradient(160deg, #b4a1ff, #7a5cf0); --orb-shadow: rgb(110 80 230 / 0.5); }
+.orb-coral { background: linear-gradient(160deg, #ff9b8f, #ee4b48); --orb-shadow: rgb(230 70 60 / 0.45); }
+.orb-green { background: linear-gradient(160deg, #62e08f, #16a653); --orb-shadow: rgb(20 160 80 / 0.45); }
+.orb-amber { background: linear-gradient(160deg, #ffc861, #f39208); --orb-shadow: rgb(240 150 20 / 0.45); }
+
+.tile-violet { background: linear-gradient(150deg, #efeaff, #e2daff); }
+.tile-coral { background: linear-gradient(150deg, #ffecea, #ffdcd8); }
+.tile-green { background: linear-gradient(150deg, #def9ee, #c9f3e0); }
+.tile-amber { background: linear-gradient(150deg, #fff2de, #ffe5c2); }
+.tile-violet, .tile-coral, .tile-green, .tile-amber {
+  border-radius: 1.5rem;
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.9), 0 12px 24px -14px rgb(25 70 150 / 0.4);
+}
+
+.tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.25s ease-out;
+}
+
+.cloud {
+  position: absolute;
+  width: 110px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.75);
+}
+.cloud::before, .cloud::after {
+  content: "";
+  position: absolute;
+  border-radius: 999px;
+  background: inherit;
+}
+.cloud { background: #f4faff; }
+.cloud::before { width: 52px; height: 52px; left: 18px; bottom: 6px; }
+.cloud::after { width: 38px; height: 38px; right: 16px; bottom: 6px; }
+.cloud-sm { scale: 0.65; }
+
+/* Isi artikel dari editor */
+.article-body h1, .article-body h2, .article-body h3 {
+  font-weight: 700; color: #0d1b47; line-height: 1.3; margin-top: 2rem;
+}
+.article-body h1 { font-size: 1.6rem; }
+.article-body h2 { font-size: 1.4rem; }
+.article-body h3 { font-size: 1.2rem; }
+.article-body a { color: #0068f0; text-decoration: underline; }
+.article-body ul { list-style: disc; padding-left: 1.5rem; }
+.article-body ol { list-style: decimal; padding-left: 1.5rem; }
+.article-body img { border-radius: 1.25rem; max-width: 100%; height: auto; }
+.article-body blockquote {
+  background: #eaf4ff; border-radius: 1.25rem; padding: 1rem 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smansa-app *, .smansa-app *::before, .smansa-app *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .tilt { transform: none; }
 }

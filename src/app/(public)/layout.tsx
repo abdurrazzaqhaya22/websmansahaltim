@@ -1,6 +1,6 @@
 import React from "react";
 import { createClient } from "@/lib/supabase/server";
-import { Navbar } from "@/components/Navbar";
+import { Navbar, TopBar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { AnnouncementPopup } from "@/components/AnnouncementPopup";
 import type { Settings, SpecialLink, Article, Mitra } from "@/types/database";
@@ -62,11 +62,16 @@ export default async function PublicLayout({
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <Navbar specialLinks={specialLinks} />
+    <div className="smansa-app min-h-screen lg:flex">
+      <Navbar />
+      <div className="flex min-w-0 flex-1 flex-col pb-24 lg:pb-0">
+        <TopBar specialLinks={specialLinks} />
+        <main className="flex-1 px-4 pb-16 sm:px-6 lg:px-8">
+          <div className="mx-auto w-full max-w-[1360px]">{children}</div>
+        </main>
+        <Footer settings={settings} mitraList={mitraList} />
+      </div>
       <AnnouncementPopup announcement={latestAnnouncement} />
-      <main className="flex-1">{children}</main>
-      <Footer settings={settings} mitraList={mitraList} />
     </div>
   );
 }

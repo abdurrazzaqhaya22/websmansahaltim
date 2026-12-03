@@ -1,15 +1,17 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
-import Image from "next/image";
+import React, { useState, useMemo, useEffect } from "react";
+import { SafeImage } from "@/components/SafeImage";
 import { X, ZoomIn, Images } from "lucide-react";
 import type { GalleryItem } from "@/types/database";
 
 interface GalleryLightboxProps {
   items: GalleryItem[];
+  /** Foto pertama ditampilkan besar (untuk beranda). */
+  featured?: boolean;
 }
 
-export function GalleryLightbox({ items }: GalleryLightboxProps) {
+export function GalleryLightbox({ items, featured = false }: GalleryLightboxProps) {
   const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
   const [selectedAlbum, setSelectedAlbum] = useState<string>("Semua");
 
@@ -30,9 +32,20 @@ export function GalleryLightbox({ items }: GalleryLightboxProps) {
     );
   }, [items, selectedAlbum]);
 
+  const isFeatured = featured && filteredItems.length === 5;
+
+  useEffect(() => {
+    if (!selectedItem) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedItem(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [selectedItem]);
+
   if (!items || items.length === 0) {
     return (
-      <div className="py-20 text-center text-sm text-slate-400 italic bg-white rounded-3xl border border-slate-200">
+      <div className="py-20 text-center text-sm text-slate-400 italic card-soft">
         Belum ada dokumentasi galeri yang diunggah.
       </div>
     );
@@ -43,7 +56,7 @@ export function GalleryLightbox({ items }: GalleryLightboxProps) {
       {/* Album Filter Tabs (Pill Buttons Coda Style) */}
       {albums.length > 2 && (
         <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-          <div className="flex items-center gap-2 p-1.5 rounded-full bg-slate-50 border border-slate-200/80">
+          <div className="flex items-center gap-2 p-1.5 rounded-full bg-white/85">
             {albums.map((album) => {
               const isActive = selectedAlbum === album;
               const count =
@@ -60,7 +73,7 @@ export function GalleryLightbox({ items }: GalleryLightboxProps) {
                   onClick={() => setSelectedAlbum(album)}
                   className={`flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-full transition-all duration-200 cursor-pointer whitespace-nowrap ${
                     isActive
-                      ? "bg-slate-900 text-white font-bold shadow-xs"
+                      ? "bg-[#0068f0] text-white"
                       : "text-slate-600 hover:text-slate-900 hover:bg-white"
                   }`}
                 >
@@ -69,7 +82,7 @@ export function GalleryLightbox({ items }: GalleryLightboxProps) {
                   <span
                     className={`ml-1 text-[10px] px-1.5 py-0.2 rounded-full ${
                       isActive
-                        ? "bg-slate-800 text-slate-200"
+                        ? "bg-white/25 text-white"
                         : "bg-slate-200 text-slate-600"
                     }`}
                   >
@@ -88,39 +101,42 @@ export function GalleryLightbox({ items }: GalleryLightboxProps) {
           Tidak ada foto dalam album &quot;{selectedAlbum}&quot;.
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-          {filteredItems.map((item) => (
-            <div
+        <div className={`grid grid-cols-2 gap-4 ${isFeatured ? "lg:grid-cols-4" : "md:grid-cols-3"}`}>
+          {filteredItems.map((item, index) => (
+            <button
+              type="button"
               key={item.id}
               onClick={() => setSelectedItem(item)}
-              className="group relative aspect-square rounded-2xl overflow-hidden cursor-pointer border border-slate-200 bg-slate-100 hover:border-slate-400 hover:-translate-y-1 transition-all duration-300"
+              className={`group relative aspect-square rounded-3xl overflow-hidden cursor-pointer border-4 border-white bg-slate-100 text-left shadow-[0_14px_28px_-14px_rgb(20_80_170/0.5)] hover:-translate-y-1 transition-transform duration-300 ${
+                isFeatured && index === 0 ? "col-span-2 row-span-2" : ""
+              }`}
             >
-              <Image
+              <SafeImage
                 src={item.image_url}
                 alt={item.judul_foto}
                 fill
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                className="object-cover group-hover:scale-103 transition-transform duration-500 ease-out"
+                className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
               />
               
               {/* Subtle Gradient Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-80 group-hover:opacity-95 transition-opacity duration-300" />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/10 to-transparent opacity-80 group-hover:opacity-95 transition-opacity duration-300" />
 
               {/* Album badge on top left */}
-              <div className="absolute top-4 left-4">
-                <span className="px-2.5 py-1 bg-black/50 backdrop-blur-md rounded-full text-white text-[10px] font-bold tracking-wider uppercase border border-white/20">
+              <div className="absolute top-3 left-3 right-3">
+                <span className="inline-block max-w-full truncate px-2.5 py-1 bg-slate-950/65 rounded-full text-white text-[11px] font-medium">
                   {item.album_name || "Umum"}
                 </span>
               </div>
 
               {/* Hover Indicator */}
-              <div className="absolute top-4 right-4 p-2 bg-white/20 backdrop-blur-md rounded-full text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+              <div className="absolute bottom-4 right-4 p-2 bg-[#0068f0] rounded-full text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                 <ZoomIn className="w-4 h-4" />
               </div>
 
               {/* Caption */}
               <div className="absolute bottom-0 inset-x-0 p-5 text-white">
-                <h4 className="text-sm sm:text-base font-bold leading-snug">
+                <h4 className="pr-10 text-sm sm:text-base font-semibold leading-snug">
                   {item.judul_foto}
                 </h4>
                 {item.deskripsi && (
@@ -129,7 +145,7 @@ export function GalleryLightbox({ items }: GalleryLightboxProps) {
                   </p>
                 )}
               </div>
-            </div>
+            </button>
           ))}
         </div>
       )}
@@ -142,6 +158,9 @@ export function GalleryLightbox({ items }: GalleryLightboxProps) {
         >
           <div
             className="relative max-w-4xl w-full bg-slate-900 rounded-3xl overflow-hidden border border-slate-800"
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedItem.judul_foto}
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -153,10 +172,11 @@ export function GalleryLightbox({ items }: GalleryLightboxProps) {
             </button>
 
             <div className="relative w-full h-[55vh] sm:h-[65vh] bg-black">
-              <Image
+              <SafeImage
                 src={selectedItem.image_url}
                 alt={selectedItem.judul_foto}
                 fill
+                sizes="(max-width: 896px) 100vw, 896px"
                 className="object-contain"
               />
             </div>

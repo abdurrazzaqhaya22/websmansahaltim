@@ -1,7 +1,7 @@
 import React from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { ChevronRight, Check } from "lucide-react";
+import { Check, School } from "lucide-react";
+import { PageHeader } from "@/components/PageHeader";
+import { SafeImage } from "@/components/SafeImage";
 import { createClient } from "@/lib/supabase/server";
 import type { Settings } from "@/types/database";
 
@@ -67,39 +67,25 @@ export default async function ProfilPage() {
   }
 
   return (
-    <div className="bg-white min-h-screen py-16 sm:py-24 selection:bg-slate-900 selection:text-white">
-      <div className="max-w-4xl mx-auto px-6 sm:px-8">
+    <div>
+      <div className="space-y-8">
         
-        {/* Breadcrumb & Semboyan Kicker */}
-        <div className="space-y-4 pb-8 border-b border-slate-100">
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            <Link href="/" className="hover:text-slate-900 transition-colors">Beranda</Link>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-slate-900 font-semibold">Profil Sekolah</span>
-          </div>
-
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold tracking-[0.2em] uppercase">
-            FADEL DELA NA MAFIA &bull; PROFIL RESMI
-          </div>
-
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tighter text-slate-900 leading-[1.05]">
-            Mengenal SMA Negeri 1 Halmahera Timur.
-          </h1>
-
-          <p className="text-lg sm:text-xl text-slate-500 font-normal leading-relaxed pt-1">
-            Lembaga pendidikan menengah yang mendedikasikan pengabdian demi melahirkan generasi pembelajar yang tangguh, berakhlak mulia, dan berdaya saing tinggi.
-          </p>
-        </div>
+        <PageHeader
+          crumb="Profil Sekolah"
+          title="Mengenal SMA Negeri 1 Halmahera Timur"
+          description="Lembaga pendidikan menengah yang mengabdi untuk melahirkan generasi pembelajar yang tangguh, berakhlak mulia, dan berdaya saing tinggi."
+          icon={School}
+        />
 
         {/* Quick Institutional Stats Strip */}
-        <div className="py-8 border-b border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-6 text-left">
+        <div className="card-soft p-7 grid grid-cols-2 sm:grid-cols-4 gap-6 text-left">
           <div>
             <span className="text-xs text-slate-400 font-medium uppercase block">Akreditasi</span>
             <span className="text-xl font-bold text-slate-900">{settings?.akreditasi || "A"} (Unggul)</span>
           </div>
           <div>
             <span className="text-xs text-slate-400 font-medium uppercase block">NPSN</span>
-            <span className="text-xl font-bold text-slate-900 font-mono">{settings?.npsn || "60201362"}</span>
+            <span className="text-xl font-bold text-slate-900">{settings?.npsn || "60201362"}</span>
           </div>
           <div>
             <span className="text-xs text-slate-400 font-medium uppercase block">Didirikan</span>
@@ -112,12 +98,9 @@ export default async function ProfilPage() {
         </div>
 
         {/* 1. SAMBUTAN KEPALA SEKOLAH (Editorial Portrait 2-Column Layout) */}
-        <section id="sambutan" className="py-14 border-b border-slate-100 space-y-8">
+        <section id="sambutan" className="card-soft scroll-mt-6 p-6 sm:p-10 space-y-8">
           <div>
-            <span className="text-xs font-bold tracking-[0.2em] text-slate-400 uppercase block">
-              Kepemimpinan Sekolah
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-1">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 mt-1">
               Sambutan Kepala Sekolah
             </h2>
           </div>
@@ -125,8 +108,8 @@ export default async function ProfilPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             {/* Kolom Kiri: Foto Besar Portrait & Identitas (lg:col-span-5) */}
             <div className="lg:col-span-5 space-y-4">
-              <div className="relative w-full max-w-sm mx-auto lg:mx-0 aspect-[3/4] rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-xs">
-                <Image
+              <div className="relative w-full max-w-sm mx-auto lg:mx-0 aspect-[3/4] rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-xl">
+                <SafeImage
                   src={kepsekPhoto}
                   alt={kepsekName}
                   fill
@@ -163,16 +146,13 @@ export default async function ProfilPage() {
         </section>
 
         {/* 2. SEJARAH SEKOLAH (Article Flow) */}
-        <section className="py-14 border-b border-slate-100 space-y-6">
-          <span className="text-xs font-bold tracking-[0.2em] text-slate-400 uppercase block">
-            Kilasan Sejarah
-          </span>
+        <section className="card-soft scroll-mt-6 p-6 sm:p-10 space-y-6">
 
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
             Perjalanan Sejarah Institusi
           </h2>
 
-          <div className="text-lg text-slate-600 leading-relaxed space-y-4 whitespace-pre-line font-normal">
+          <div className="max-w-[70ch] text-base sm:text-lg text-slate-700 leading-relaxed space-y-4 whitespace-pre-line font-normal">
             {settings?.sejarah_sekolah || (
               <>
                 <p>
@@ -190,16 +170,13 @@ export default async function ProfilPage() {
         </section>
 
         {/* 3. VISI SEKOLAH */}
-        <section id="visi-misi" className="py-14 border-b border-slate-100 space-y-6">
-          <span className="text-xs font-bold tracking-[0.2em] text-slate-400 uppercase block">
-            Visi Institusi
-          </span>
+        <section id="visi-misi" className="card-soft scroll-mt-6 p-6 sm:p-10 space-y-6">
 
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
             Visi Kami
           </h2>
 
-          <div className="p-8 rounded-[2rem] bg-slate-50 border border-slate-200">
+          <div className="p-6 sm:p-8 rounded-[1.5rem] bg-gradient-to-br from-[#e4f1ff] to-[#d3e8ff]">
             <blockquote className="text-xl sm:text-2xl font-bold text-slate-900 leading-snug tracking-tight">
               &ldquo;{settings?.visi || "Unggul dalam prestasi, memiliki karakter pembelajar, terampil dan kreatif menghargai keberagaman serta tangguh dan mandiri berdasarkan delapan dimensi profil lulusan."}&rdquo;
             </blockquote>
@@ -207,12 +184,9 @@ export default async function ProfilPage() {
         </section>
 
         {/* 4. MISI SEKOLAH (Clean List with Static Checkmarks) */}
-        <section className="py-14 border-b border-slate-100 space-y-6">
-          <span className="text-xs font-bold tracking-[0.2em] text-slate-400 uppercase block">
-            Langkah Strategis
-          </span>
+        <section className="card-soft scroll-mt-6 p-6 sm:p-10 space-y-6">
 
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
             Misi Sekolah
           </h2>
 
@@ -220,9 +194,9 @@ export default async function ProfilPage() {
             {misiList.map((misi, index) => (
               <div
                 key={index}
-                className="flex items-start gap-4 p-5 rounded-2xl bg-white border border-slate-200 hover:border-slate-400 transition-colors"
+                className="flex items-start gap-4 p-5 rounded-2xl bg-slate-50"
               >
-                <div className="p-1 rounded-full bg-slate-900 text-white shrink-0 mt-0.5">
+                <div className="p-1 rounded-full bg-[#0068f0] text-white shrink-0 mt-0.5">
                   <Check className="w-3.5 h-3.5" />
                 </div>
                 <p className="text-base sm:text-lg text-slate-700 leading-relaxed font-normal">
@@ -235,12 +209,9 @@ export default async function ProfilPage() {
 
         {/* 5. TUJUAN SEKOLAH (If Present) */}
         {tujuanList.length > 0 && (
-          <section className="py-14 border-b border-slate-100 space-y-6">
-            <span className="text-xs font-bold tracking-[0.2em] text-slate-400 uppercase block">
-              Sasaran Pendidikan
-            </span>
+          <section className="card-soft scroll-mt-6 p-6 sm:p-10 space-y-6">
 
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
               Tujuan Penyelenggaraan Pendidikan
             </h2>
 
@@ -248,9 +219,9 @@ export default async function ProfilPage() {
               {tujuanList.map((tujuan, index) => (
                 <div
                   key={index}
-                  className="flex items-start gap-4 p-5 rounded-2xl bg-white border border-slate-200"
+                  className="flex items-start gap-4 p-5 rounded-2xl bg-slate-50"
                 >
-                  <div className="p-1 rounded-full bg-slate-100 text-slate-700 shrink-0 mt-0.5">
+                  <div className="p-1 rounded-full bg-[#16a653] text-white shrink-0 mt-0.5">
                     <Check className="w-3.5 h-3.5" />
                   </div>
                   <p className="text-base text-slate-700 leading-relaxed font-normal">
@@ -263,16 +234,13 @@ export default async function ProfilPage() {
         )}
 
         {/* 6. IDENTITAS DAN ALAMAT RESMI */}
-        <section className="py-14 space-y-6">
-          <span className="text-xs font-bold tracking-[0.2em] text-slate-400 uppercase block">
-            Legalitas & Kontak Resmi
-          </span>
+        <section className="card-soft scroll-mt-6 p-6 sm:p-10 space-y-6">
 
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
             Identitas Lembaga
           </h2>
 
-          <div className="p-8 rounded-[2rem] bg-slate-50 border border-slate-200 space-y-4 text-sm text-slate-600">
+          <div className="p-6 sm:p-8 rounded-[1.5rem] bg-gradient-to-br from-[#e4f1ff] to-[#d3e8ff] space-y-4 text-sm text-slate-600">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <span className="text-xs font-bold uppercase text-slate-400 block">Nama Resmi</span>
@@ -280,7 +248,7 @@ export default async function ProfilPage() {
               </div>
               <div>
                 <span className="text-xs font-bold uppercase text-slate-400 block">NPSN</span>
-                <span className="font-bold text-slate-900 font-mono">{settings?.npsn || "60201362"}</span>
+                <span className="font-bold text-slate-900">{settings?.npsn || "60201362"}</span>
               </div>
               <div>
                 <span className="text-xs font-bold uppercase text-slate-400 block">Akreditasi</span>

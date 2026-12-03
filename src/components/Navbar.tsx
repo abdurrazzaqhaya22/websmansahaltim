@@ -4,231 +4,196 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X, ChevronDown, ExternalLink, Sparkles } from "lucide-react";
+import {
+  ChevronDown,
+  ExternalLink,
+  House,
+  Images,
+  LockKeyhole,
+  Newspaper,
+  School,
+  Search,
+  Sparkles,
+  Users,
+} from "lucide-react";
 import { DynamicIcon } from "./DynamicIcon";
 import type { SpecialLink } from "@/types/database";
 
-interface NavbarProps {
-  specialLinks?: SpecialLink[];
+const navLinks = [
+  { label: "Beranda", short: "Beranda", href: "/", icon: House },
+  { label: "Profil Sekolah", short: "Profil", href: "/profil", icon: School },
+  { label: "Guru & Staf", short: "Guru", href: "/guru-staf", icon: Users },
+  { label: "Berita", short: "Berita", href: "/berita", icon: Newspaper },
+  { label: "Galeri", short: "Galeri", href: "/galeri", icon: Images },
+];
+
+function isActiveLink(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
-export function Navbar({ specialLinks = [] }: NavbarProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const pathname = usePathname();
-
-  const navLinks = [
-    { label: "Beranda", href: "/" },
-    { label: "Profil Sekolah", href: "/profil" },
-    { label: "Guru & Staf", href: "/guru-staf" },
-    { label: "Berita & Pengumuman", href: "/berita" },
-    { label: "Galeri", href: "/galeri" },
-  ];
-
-  const closeMenu = () => {
-    setIsOpen(false);
-    setDropdownOpen(false);
-  };
-
-  // Close dropdown on outside click
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setDropdownOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+/** Sidebar di layar lebar, bilah bawah di ponsel dan tablet. */
+export function Navbar() {
+  const pathname = usePathname() || "";
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/80 backdrop-blur-md border-b border-slate-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          
-          {/* Logo & School Identity */}
-          <Link href="/" onClick={closeMenu} className="flex items-center gap-3.5 group">
-            <div className="relative w-10 h-10 shrink-0 p-0.5 bg-white rounded-full border border-slate-200 overflow-hidden">
-              <Image
-                src="/logo.png"
-                alt="Logo SMAN 1 Halmahera Timur"
-                fill
-                className="object-contain"
-                priority
-              />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 group-hover:text-slate-600 transition-colors leading-tight">
-                SMAN 1 HALMAHERA TIMUR
-              </span>
-              <span className="text-[10px] font-bold tracking-[0.2em] text-slate-400 uppercase">
-                FADEL DELA NA MAFIA
-              </span>
-            </div>
-          </Link>
+    <>
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-r border-white bg-white/60 p-5 lg:flex">
+        <Link href="/" className="flex items-center gap-3 rounded-2xl px-1 py-2">
+          <Image src="/logo.png" alt="" width={56} height={56} priority className="h-14 w-14 shrink-0 drop-shadow-md" />
+          <span className="leading-tight">
+            <span className="block text-lg font-bold tracking-tight">SMANSA</span>
+            <span className="block text-xs text-slate-500">Halmahera Timur</span>
+          </span>
+        </Link>
 
-          {/* Desktop Navigation (Coda Pill Tabs) */}
-          <nav className="hidden lg:flex items-center gap-1 p-1 rounded-full bg-slate-50 border border-slate-200/60">
-            {navLinks.map((link) => {
-              const currentPath = pathname || "";
-              const isActive =
-                link.href === "/"
-                  ? currentPath === "/"
-                  : currentPath.startsWith(link.href);
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={closeMenu}
-                  className={`px-4 py-2 text-xs font-semibold rounded-full transition-all duration-200 ${
-                    isActive
-                      ? "bg-white text-slate-900 font-bold border border-slate-200/80"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Special Links Button & Admin Access */}
-          <div className="hidden sm:flex items-center gap-2.5">
-            <div className="relative" ref={dropdownRef}>
-              <button
-                type="button"
-                onClick={() => setDropdownOpen(!dropdownOpen)}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-full hover:bg-slate-50 hover:border-slate-300 transition-all cursor-pointer"
-                aria-expanded={dropdownOpen}
-              >
-                <Sparkles className="w-3.5 h-3.5 text-slate-500" />
-                <span>Pintasan</span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
-                    dropdownOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-
-              {/* Dropdown Menu */}
-              {dropdownOpen && (
-                <div className="absolute right-0 mt-2.5 w-64 bg-white border border-slate-200 rounded-2xl py-2 z-50">
-                  <div className="px-4 py-2 border-b border-slate-100 mb-1">
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                      Tautan Layanan Resmi
-                    </p>
-                  </div>
-                  {specialLinks.length === 0 ? (
-                    <div className="px-4 py-3 text-xs text-slate-400 italic">
-                      Belum ada tautan khusus aktif.
-                    </div>
-                  ) : (
-                    specialLinks.map((link) => (
-                      <a
-                        key={link.id}
-                        href={link.url_tujuan}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={closeMenu}
-                        className="flex items-center justify-between px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors group"
-                      >
-                        <span className="flex items-center gap-2.5">
-                          <span className="text-slate-500">
-                            <DynamicIcon name={link.icon} className="w-4 h-4" />
-                          </span>
-                          <span>{link.nama_link}</span>
-                        </span>
-                        <ExternalLink className="w-3.5 h-3.5 text-slate-300 group-hover:text-slate-700" />
-                      </a>
-                    ))
-                  )}
-                </div>
-              )}
-            </div>
-
-            <Link
-              href="/admin"
-              onClick={closeMenu}
-              className="text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 px-5 py-2.5 rounded-full transition-all"
-            >
-              Portal Admin
-            </Link>
-          </div>
-
-          {/* Mobile menu hamburger */}
-          <div className="flex lg:hidden items-center gap-2">
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="p-2 text-slate-900 hover:bg-slate-100 rounded-full transition-colors cursor-pointer"
-              aria-label="Buka menu navigasi"
-            >
-              {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile Drawer */}
-      {isOpen && (
-        <div className="lg:hidden bg-white border-b border-slate-200 px-4 pt-3 pb-6 space-y-2">
-          {navLinks.map((link) => {
-            const currentPath = pathname || "";
-            const isActive =
-              link.href === "/"
-                ? currentPath === "/"
-                : currentPath.startsWith(link.href);
+        <nav aria-label="Navigasi utama" className="mt-6 space-y-1">
+          {navLinks.map(({ label, href, icon: Icon }) => {
+            const active = isActiveLink(pathname, href);
             return (
               <Link
-                key={link.href}
-                href={link.href}
-                onClick={closeMenu}
-                className={`block px-4 py-2.5 text-sm font-semibold rounded-full ${
-                  isActive
-                    ? "bg-slate-900 text-white"
-                    : "text-slate-700 hover:bg-slate-100"
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={`flex min-h-12 items-center gap-3.5 rounded-2xl px-4 text-sm transition-colors ${
+                  active
+                    ? "bg-gradient-to-r from-[#cde5ff] to-[#e4f1ff] font-semibold text-[#005bd3]"
+                    : "text-slate-700 hover:bg-white"
                 }`}
               >
-                {link.label}
+                <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                {label}
               </Link>
             );
           })}
+        </nav>
 
-          <div className="pt-4 mt-3 border-t border-slate-100">
-            <p className="px-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">
-              Pintasan Layanan
+        <div className="mt-auto pt-8">
+          <div className="rounded-3xl bg-gradient-to-br from-[#d5eaff] to-[#b9dcff] p-5">
+            <span className="orb orb-amber !h-11 !w-11" aria-hidden="true">
+              <Sparkles className="h-5 w-5" />
+            </span>
+            <p className="mt-3 text-sm font-semibold">Fadel Dela Na Mafia</p>
+            <p className="mt-1 text-xs leading-relaxed text-slate-700">
+              Semboyan keluarga besar SMA Negeri 1 Halmahera Timur.
             </p>
-            <div className="grid grid-cols-1 gap-1.5">
+          </div>
+          <Link
+            href="/admin"
+            className="mt-3 flex min-h-11 items-center gap-3 rounded-2xl px-4 text-sm text-slate-600 hover:bg-white"
+          >
+            <LockKeyhole className="h-4 w-4" aria-hidden="true" />
+            Portal Admin
+          </Link>
+        </div>
+      </aside>
+
+      <nav
+        aria-label="Navigasi utama"
+        className="fixed inset-x-3 bottom-3 z-40 flex justify-between rounded-3xl border border-white bg-white/95 p-1.5 shadow-[0_12px_32px_-8px_rgb(20_80_170/0.45)] lg:hidden"
+      >
+        {navLinks.map(({ short, href, icon: Icon }) => {
+          const active = isActiveLink(pathname, href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-2xl text-[11px] ${
+                active ? "bg-[#dcedff] font-semibold text-[#005bd3]" : "text-slate-600"
+              }`}
+            >
+              <Icon className="h-5 w-5" aria-hidden="true" />
+              {short}
+            </Link>
+          );
+        })}
+      </nav>
+    </>
+  );
+}
+
+export function TopBar({ specialLinks = [] }: { specialLinks?: SpecialLink[] }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div className="relative z-30 px-4 py-4 sm:px-6 lg:px-8 lg:py-5">
+      <div className="mx-auto flex w-full max-w-[1360px] items-center justify-between gap-3">
+        <Link href="/" className="flex shrink-0 items-center gap-2 lg:hidden" aria-label="Beranda SMAN 1 Halmahera Timur">
+          <Image src="/logo.png" alt="" width={44} height={44} priority className="h-11 w-11" />
+          <span className="hidden text-sm font-bold sm:block">SMANSA Haltim</span>
+        </Link>
+
+        <form action="/berita" className="relative w-full max-w-md" role="search">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+          <input
+            type="search"
+            name="q"
+            aria-label="Cari berita dan pengumuman"
+            placeholder="Cari berita..."
+            className="h-12 w-full rounded-full border border-white bg-white/85 pl-12 pr-4 text-sm shadow-[0_8px_20px_-12px_rgb(20_80_170/0.4)] placeholder:text-slate-500"
+          />
+        </form>
+
+        <div className="relative shrink-0" ref={ref}>
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            aria-label="Pintasan layanan"
+            className="flex h-12 cursor-pointer items-center gap-2 rounded-full border border-white bg-white/85 px-4 text-sm font-medium shadow-[0_8px_20px_-12px_rgb(20_80_170/0.4)] hover:bg-white"
+          >
+            <Sparkles className="h-4 w-4 text-[#f39208]" aria-hidden="true" />
+            <span className="hidden sm:inline">Pintasan</span>
+            <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+          </button>
+          {open && (
+            <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-3xl border border-white bg-white p-2 shadow-[0_20px_44px_-12px_rgb(20_80_170/0.45)]">
+              {specialLinks.length === 0 && (
+                <p className="px-4 py-3 text-sm text-slate-500">Belum ada tautan layanan aktif.</p>
+              )}
               {specialLinks.map((link) => (
                 <a
                   key={link.id}
                   href={link.url_tujuan}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={closeMenu}
-                  className="flex items-center justify-between px-4 py-2.5 text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-full"
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-11 items-center gap-3 rounded-2xl px-4 py-2 text-sm hover:bg-slate-100"
                 >
-                  <span className="flex items-center gap-2">
-                    <DynamicIcon name={link.icon} className="w-4 h-4 text-slate-600" />
-                    {link.nama_link}
-                  </span>
-                  <ExternalLink className="w-4 h-4 text-slate-400" />
+                  <DynamicIcon name={link.icon} className="h-4 w-4 shrink-0 text-[#0068f0]" />
+                  <span className="flex-1">{link.nama_link}</span>
+                  <ExternalLink className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
                 </a>
               ))}
-            </div>
-
-            <div className="mt-4 pt-3 border-t border-slate-100">
               <Link
                 href="/admin"
-                onClick={closeMenu}
-                className="block text-center text-xs font-bold py-3 px-4 bg-slate-900 text-white rounded-full"
+                onClick={() => setOpen(false)}
+                className="flex min-h-11 items-center gap-3 rounded-2xl px-4 text-sm hover:bg-slate-100 lg:hidden"
               >
+                <LockKeyhole className="h-4 w-4 text-[#0068f0]" aria-hidden="true" />
                 Portal Admin
               </Link>
             </div>
-          </div>
+          )}
         </div>
-      )}
-    </header>
+      </div>
+    </div>
   );
 }

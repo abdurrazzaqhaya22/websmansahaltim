@@ -10,6 +10,8 @@ export default async function AdminDashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
+  let userEmail: string | null = null;
+
   try {
     const supabase = await createClient();
 
@@ -17,21 +19,21 @@ export default async function AdminDashboardLayout({
       data: { user },
     } = await supabase.auth.getUser();
 
-    if (!user) {
-      redirect("/admin/login");
-    }
-
-    return (
-      <div className="min-h-screen bg-[#F7F6F2] flex flex-col lg:flex-row">
-        <AdminSidebar userEmail={user.email || "Admin"} />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
-          {children}
-        </main>
-      </div>
-    );
+    if (user) userEmail = user.email || "Admin";
   } catch (error) {
     console.error("Admin dashboard layout auth check error:", error);
+  }
+
+  if (!userEmail) {
     redirect("/admin/login");
   }
-}
 
+  return (
+    <div className="min-h-screen bg-[#F7F6F2] flex flex-col lg:flex-row">
+      <AdminSidebar userEmail={userEmail} />
+      <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
+        {children}
+      </main>
+    </div>
+  );
+}

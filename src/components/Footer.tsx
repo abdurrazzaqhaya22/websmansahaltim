@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { SafeImage } from "@/components/SafeImage";
 import { ArrowUpRight, Handshake } from "lucide-react";
 import type { Settings, Mitra } from "@/types/database";
 
@@ -13,29 +14,30 @@ export function Footer({ settings, mitraList = [] }: FooterProps) {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-white border-t border-slate-100 mt-auto">
+    <footer className="mt-auto border-t border-white bg-white/60">
       {/* Mitra / Supported By Section */}
       {mitraList && mitraList.length > 0 && (
-        <div className="border-b border-slate-100 py-10 bg-slate-50/50">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-slate-200 text-slate-500 text-[11px] font-bold tracking-[0.15em] uppercase">
-              <Handshake className="w-3.5 h-3.5 text-slate-400" />
-              <span>Mitra Kerjasama & Didukung Oleh</span>
-            </div>
+        <div className="py-10">
+          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+            <h2 className="flex items-center justify-center gap-2 text-base font-semibold">
+              <Handshake className="w-5 h-5 text-[#0068f0]" aria-hidden="true" />
+              Mitra kerja sama
+            </h2>
 
-            <div className="flex flex-wrap items-center justify-center gap-8 sm:gap-12">
+            <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
               {mitraList.map((m) => (
                 <div
                   key={m.id}
-                  className="group relative flex items-center justify-center p-3 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:border-slate-300 hover:shadow-xs transition-all"
+                  className="group relative flex items-center justify-center p-3 card-soft"
                   title={m.nama}
                 >
                   <div className="relative w-28 sm:w-36 h-12">
-                    <Image
+                    <SafeImage
                       src={m.logo_url}
                       alt={m.nama}
                       fill
-                      className="object-contain filter grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300"
+                      sizes="144px"
+                      className="object-contain"
                     />
                   </div>
                 </div>
@@ -45,26 +47,27 @@ export function Footer({ settings, mitraList = [] }: FooterProps) {
         </div>
       )}
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
           
           {/* Identity */}
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="relative w-9 h-9 bg-white rounded-full p-0.5 shrink-0 overflow-hidden border border-slate-200">
+              <div className="relative w-12 h-12 bg-white rounded-full p-0.5 shrink-0 overflow-hidden border border-slate-200">
                 <Image
                   src="/logo.png"
                   alt="Logo SMAN 1 Halmahera Timur"
                   fill
+                  sizes="48px"
                   className="object-contain"
                 />
               </div>
               <div>
-                <h3 className="text-sm font-extrabold text-slate-900 tracking-tight leading-tight">
+                <h3 className="text-sm font-bold text-slate-900 tracking-tight leading-tight">
                   SMAN 1 HALMAHERA TIMUR
                 </h3>
-                <p className="text-[10px] font-bold text-slate-400 tracking-[0.2em] uppercase">
-                  FADEL DELA NA MAFIA
+                <p className="text-xs text-slate-500">
+                  Fadel Dela Na Mafia
                 </p>
               </div>
             </div>
@@ -78,32 +81,32 @@ export function Footer({ settings, mitraList = [] }: FooterProps) {
 
           {/* Quick Links */}
           <div className="md:col-span-3 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+            <h4 className="text-sm font-semibold">
               Navigasi
             </h4>
-            <ul className="space-y-2 text-xs text-slate-500">
+            <ul className="space-y-2.5 text-sm text-slate-600">
               <li>
-                <Link href="/" className="hover:text-slate-900 transition-colors">
+                <Link href="/" className="hover:text-[#005bd3] transition-colors">
                   Beranda
                 </Link>
               </li>
               <li>
-                <Link href="/profil" className="hover:text-slate-900 transition-colors">
+                <Link href="/profil" className="hover:text-[#005bd3] transition-colors">
                   Profil & Sejarah
                 </Link>
               </li>
               <li>
-                <Link href="/guru-staf" className="hover:text-slate-900 transition-colors">
+                <Link href="/guru-staf" className="hover:text-[#005bd3] transition-colors">
                   Dewan Guru & Staf
                 </Link>
               </li>
               <li>
-                <Link href="/berita" className="hover:text-slate-900 transition-colors">
+                <Link href="/berita" className="hover:text-[#005bd3] transition-colors">
                   Warta & Pengumuman
                 </Link>
               </li>
               <li>
-                <Link href="/galeri" className="hover:text-slate-900 transition-colors">
+                <Link href="/galeri" className="hover:text-[#005bd3] transition-colors">
                   Galeri Sekolah
                 </Link>
               </li>
@@ -112,10 +115,10 @@ export function Footer({ settings, mitraList = [] }: FooterProps) {
 
           {/* Alamat & Kontak */}
           <div className="md:col-span-4 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+            <h4 className="text-sm font-semibold">
               Lokasi & Kontak
             </h4>
-            <div className="space-y-1.5 text-xs text-slate-500 leading-relaxed">
+            <div className="space-y-1.5 text-sm text-slate-600 leading-relaxed">
               <p>{settings?.alamat || "Desa Sailal, Kec. Maba, Kab. Halmahera Timur, Maluku Utara"}</p>
               <p>Telepon: {settings?.telepon || "(0924) 21008"}</p>
               <p>Email: {settings?.email || "info@sman1haltim.sch.id"}</p>

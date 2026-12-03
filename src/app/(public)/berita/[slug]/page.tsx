@@ -1,10 +1,10 @@
 import React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Calendar, ChevronRight, ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/utils";
+import { SafeImage } from "@/components/SafeImage";
 import { ArticleCard } from "@/components/ArticleCard";
 import type { Article } from "@/types/database";
 
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: ArticleDetailPageProps) {
   if (!article) return { title: "Artikel Tidak Ditemukan" };
 
   return {
-    title: `${article.judul} | SMAN 1 Halmahera Timur`,
+    title: article.judul,
     description: article.ringkasan || "Warta resmi SMA Negeri 1 Halmahera Timur",
   };
 }
@@ -67,8 +67,8 @@ export default async function ArticleDetailPage({
   const isPengumuman = article.tipe === "pengumuman";
 
   return (
-    <article className="bg-white min-h-screen py-16 sm:py-24 selection:bg-slate-900 selection:text-white">
-      <div className="max-w-3xl mx-auto px-6 sm:px-8 space-y-10">
+    <article>
+      <div className="card-soft mx-auto max-w-4xl space-y-8 p-5 sm:p-10">
         
         {/* Breadcrumb & Navigation */}
         <div className="space-y-4">
@@ -84,22 +84,22 @@ export default async function ArticleDetailPage({
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <span
-              className={`px-3 py-1 text-[11px] font-bold uppercase tracking-wider rounded-full ${
+              className={`px-3 py-1 text-xs font-semibold capitalize rounded-full ${
                 isPengumuman
-                  ? "bg-slate-900 text-white"
-                  : "bg-slate-100 text-slate-700"
+                  ? "bg-[#ffc83d] text-slate-900"
+                  : "bg-slate-100 text-[#005bd3]"
               }`}
             >
               {article.tipe}
             </span>
-            <div className="flex items-center gap-1.5 text-xs text-slate-400 font-mono">
+            <div className="flex items-center gap-1.5 text-xs text-slate-400">
               <Calendar className="w-3.5 h-3.5" />
               <span>{formatDate(article.created_at)}</span>
             </div>
             <span className="text-xs text-slate-400">&bull; Humas SMAN 1 Halmahera Timur</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-slate-900 leading-[1.1]">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-balance text-slate-900 leading-[1.1]">
             {article.judul}
           </h1>
 
@@ -112,11 +112,12 @@ export default async function ArticleDetailPage({
 
         {/* Featured Image */}
         {article.thumbnail_url && (
-          <div className="relative w-full h-[320px] sm:h-[420px] rounded-3xl overflow-hidden border border-slate-200 bg-slate-100">
-            <Image
+          <div className="relative w-full aspect-[16/10] rounded-3xl overflow-hidden border border-slate-200 bg-slate-100">
+            <SafeImage
               src={article.thumbnail_url}
               alt={article.judul}
               fill
+              sizes="(max-width: 896px) 100vw, 800px"
               priority
               className="object-cover"
             />
@@ -125,7 +126,7 @@ export default async function ArticleDetailPage({
 
         {/* Article Body Content (Medium / Coda Reading Style) */}
         <div
-          className="text-base sm:text-lg text-slate-700 leading-relaxed font-normal space-y-5 border-t border-slate-100 pt-8"
+          className="article-body max-w-[70ch] text-base sm:text-lg text-slate-700 leading-relaxed font-normal space-y-5 border-t border-slate-100 pt-8"
           dangerouslySetInnerHTML={{ __html: article.konten }}
         />
 
@@ -133,7 +134,7 @@ export default async function ArticleDetailPage({
         <div className="pt-8 border-t border-slate-100">
           <Link
             href="/berita"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-slate-200 text-slate-800 hover:bg-slate-50 text-xs font-semibold transition-colors"
+            className="btn-3d btn-light btn-sm"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Kembali ke Semua Warta</span>
