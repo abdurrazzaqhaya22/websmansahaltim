@@ -4,12 +4,14 @@ import React, { useState, Suspense } from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Lock, Mail, ArrowRight, AlertCircle, Loader2 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get("redirectTo") || "/admin";
+  // Hanya menerima alamat di dalam panel admin.
+  const requested = searchParams.get("redirectTo") || "";
+  const redirectTo = /^\/admin(\/|$)/.test(requested) ? requested : "/admin";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,24 +24,10 @@ function LoginForm() {
     setIsLoading(true);
 
     try {
-      const supabase = createClient();
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (error) {
-        setErrorMsg(error.message || "Email atau password tidak sesuai.");
-        setIsLoading(false);
-        return;
-      }
-
-      if (data?.user) {
-        router.push(redirectTo);
-        router.refresh();
-      }
-    } catch {
-      setErrorMsg("Terjadi kesalahan sistem saat mencoba masuk.");
+      await api.login(email, password);
+      router.replace(redirectTo);
+    } catch (err) {
+      setErrorMsg((err as Error).message);
       setIsLoading(false);
     }
   };
@@ -86,7 +74,8 @@ function LoginForm() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@gmail.com"
+              placeholder="admin@smansa-haltim.sch.id"
+              autoComplete="username"
               className="w-full pl-9 pr-4 py-2.5 bg-[#FAF9F5] text-xs border border-[#D5D2C8] rounded-lg focus:outline-none focus:border-[#122238] focus:bg-white text-[#1C232E]"
             />
             <Mail className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
@@ -104,6 +93,7 @@ function LoginForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
+              autoComplete="current-password"
               className="w-full pl-9 pr-4 py-2.5 bg-[#FAF9F5] text-xs border border-[#D5D2C8] rounded-lg focus:outline-none focus:border-[#122238] focus:bg-white text-[#1C232E]"
             />
             <Lock className="w-4 h-4 text-gray-400 absolute left-3 top-3" />

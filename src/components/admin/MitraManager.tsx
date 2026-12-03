@@ -2,19 +2,17 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { Upload, Trash2, Loader2, Plus, Handshake } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
 import type { Mitra } from "@/types/database";
 
 interface MitraManagerProps {
   initialItems: Mitra[];
+  onChanged: () => void;
 }
 
-export function MitraManager({ initialItems }: MitraManagerProps) {
-  const router = useRouter();
-
+export function MitraManager({ initialItems, onChanged }: MitraManagerProps) {
   const [nama, setNama] = useState("");
   const [logoUrl, setLogoUrl] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -50,45 +48,25 @@ export function MitraManager({ initialItems }: MitraManagerProps) {
     }
 
     setIsUploading(true);
-    const supabase = createClient();
 
     try {
       let finalLogoUrl = logoUrl;
 
-      // Upload file to Supabase Storage bucket 'school-assets' under 'mitra/'
       if (selectedFile) {
-        const fileExt = selectedFile.name.split(".").pop();
-        const fileName = `mitra-${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${fileExt}`;
-        const filePath = `mitra/${fileName}`;
-
-        const { error: uploadErr } = await supabase.storage
-          .from("school-assets")
-          .upload(filePath, selectedFile);
-
-        if (uploadErr) throw uploadErr;
-
-        const { data: urlData } = supabase.storage
-          .from("school-assets")
-          .getPublicUrl(filePath);
-
-        finalLogoUrl = urlData.publicUrl;
+        finalLogoUrl = await api.upload(selectedFile, "mitra");
       }
 
-      const { error: dbErr } = await supabase.from("mitra").insert([
-        {
-          nama: nama.trim(),
-          logo_url: finalLogoUrl,
-        },
-      ]);
-
-      if (dbErr) throw dbErr;
+      await api.create("mitra", {
+        nama: nama.trim(),
+        logo_url: finalLogoUrl,
+      });
 
       setSuccessMsg("Mitra kerjasama berhasil ditambahkan!");
       setNama("");
       setLogoUrl("");
       setSelectedFile(null);
       setPreviewUrl("");
-      router.refresh();
+      onChanged();
     } catch (err: unknown) {
       const error = err as Error;
       setErrorMsg("Gagal menambahkan mitra: " + (error?.message || "Terjadi kesalahan"));
@@ -103,10 +81,8 @@ export function MitraManager({ initialItems }: MitraManagerProps) {
 
     setDeletingId(id);
     try {
-      const supabase = createClient();
-      const { error } = await supabase.from("mitra").delete().eq("id", id);
-      if (error) throw error;
-      router.refresh();
+      await api.remove("mitra", id);
+      onChanged();
     } catch (err: unknown) {
       const error = err as Error;
       alert("Gagal menghapus mitra: " + error.message);
@@ -156,7 +132,7 @@ export function MitraManager({ initialItems }: MitraManagerProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
             <div className="space-y-2">
               <label className="text-xs font-bold text-[#122238] block">
-                Pilih Berkas Logo (Format PNG/SVG Transparan Disarankan)
+                Pilih Berkas Logo (Format PNG Transparan Disarankan)
               </label>
               <div className="flex items-center gap-2">
                 <label className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#FAF9F5] border border-[#D5D2C8] hover:bg-[#EAE8E0] rounded-lg text-xs font-semibold text-[#122238] cursor-pointer transition-colors">
@@ -164,7 +140,7 @@ export function MitraManager({ initialItems }: MitraManagerProps) {
                   <span>Pilih Logo</span>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
                     onChange={handleFileChange}
                     className="hidden"
                   />

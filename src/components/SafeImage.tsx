@@ -3,25 +3,15 @@
 import React, { useState } from "react";
 import Image, { type ImageProps } from "next/image";
 
-type SafeImageProps = Omit<ImageProps, "src" | "onError" | "unoptimized"> & {
+type SafeImageProps = Omit<ImageProps, "src" | "onError"> & {
   src: string;
 };
 
-type Stage = "optimized" | "direct" | "failed";
-
-/**
- * Gambar dengan pemuatan cadangan. Jika optimizer gagal (mis. Supabase lambat
- * dan melewati batas waktu), gambar dimuat langsung dari sumbernya. Jika itu
- * pun gagal, tampil latar lembut, bukan ikon gambar rusak.
- */
+/** Gambar yang gagal dimuat diganti latar lembut, bukan ikon gambar rusak. */
 export function SafeImage({ src, alt, className, ...props }: SafeImageProps) {
-  const [state, setState] = useState<{ src: string; stage: Stage }>({
-    src,
-    stage: "optimized",
-  });
-  const stage = state.src === src ? state.stage : "optimized";
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
-  if (stage === "failed") {
+  if (!src || failedSrc === src) {
     return (
       <span
         role="img"
@@ -31,17 +21,5 @@ export function SafeImage({ src, alt, className, ...props }: SafeImageProps) {
     );
   }
 
-  return (
-    <Image
-      key={stage}
-      {...props}
-      src={src}
-      alt={alt}
-      className={className}
-      unoptimized={stage === "direct"}
-      onError={() =>
-        setState({ src, stage: stage === "optimized" ? "direct" : "failed" })
-      }
-    />
-  );
+  return <Image {...props} src={src} alt={alt} className={className} onError={() => setFailedSrc(src)} />;
 }

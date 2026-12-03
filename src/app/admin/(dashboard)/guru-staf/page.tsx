@@ -1,25 +1,11 @@
 import React from "react";
-import { createClient } from "@/lib/supabase/server";
-import { StaffManager } from "@/components/admin/StaffManager";
-import type { Staff } from "@/types/database";
+import { StaffSection } from "@/components/admin/AdminSections";
 
 export const metadata = {
   title: "Kelola Guru & Staf | Admin SMAN 1 Halmahera Timur",
 };
 
-export const revalidate = 0;
-
-export default async function AdminGuruStafPage() {
-  const supabase = await createClient();
-
-  const { data: staffData } = await supabase
-    .from("staff")
-    .select("*")
-    .order("urutan", { ascending: true })
-    .order("created_at", { ascending: true });
-
-  const staffList = (staffData as Staff[]) || [];
-
+export default function AdminGuruStafPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       <div>
@@ -31,7 +17,7 @@ export default async function AdminGuruStafPage() {
         </p>
       </div>
 
-      <StaffManager initialStaff={staffList} />
+      <StaffSection />
     </div>
   );
 }

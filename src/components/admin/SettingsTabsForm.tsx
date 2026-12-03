@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import {
   School,
   UserCheck,
@@ -17,7 +16,7 @@ import {
   Award,
   Hash,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 import type { Settings } from "@/types/database";
 
 interface SettingsTabsFormProps {
@@ -25,7 +24,6 @@ interface SettingsTabsFormProps {
 }
 
 export function SettingsTabsForm({ initialSettings }: SettingsTabsFormProps) {
-  const router = useRouter();
   const [activeTab, setActiveTab] = useState<"identitas" | "sejarah" | "visi">("identitas");
 
   // Tab 1: Identitas & Kontak
@@ -66,7 +64,6 @@ export function SettingsTabsForm({ initialSettings }: SettingsTabsFormProps) {
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
 
-  // Upload photo to Supabase Storage
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -75,22 +72,7 @@ export function SettingsTabsForm({ initialSettings }: SettingsTabsFormProps) {
     setErrorMsg("");
 
     try {
-      const supabase = createClient();
-      const fileExt = file.name.split(".").pop();
-      const fileName = `kepsek-${Date.now()}.${fileExt}`;
-      const filePath = `settings/${fileName}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from("school-assets")
-        .upload(filePath, file);
-
-      if (uploadError) throw uploadError;
-
-      const { data: urlData } = supabase.storage
-        .from("school-assets")
-        .getPublicUrl(filePath);
-
-      setFotoKepsekUrl(urlData.publicUrl);
+      setFotoKepsekUrl(await api.upload(file, "settings"));
     } catch (err: unknown) {
       const error = err as Error;
       setErrorMsg("Gagal mengunggah foto kepala sekolah: " + error?.message);
@@ -104,8 +86,6 @@ export function SettingsTabsForm({ initialSettings }: SettingsTabsFormProps) {
     setErrorMsg("");
     setSuccessMsg("");
     setIsSubmitting(true);
-
-    const supabase = createClient();
 
     try {
       const payload = {
@@ -123,38 +103,11 @@ export function SettingsTabsForm({ initialSettings }: SettingsTabsFormProps) {
         visi,
         misi,
         tujuan,
-        updated_at: new Date().toISOString(),
       };
 
-      if (initialSettings?.id) {
-        // UPDATE by ID
-        const { error } = await supabase
-          .from("settings")
-          .update(payload)
-          .eq("id", initialSettings.id);
-
-        if (error) throw error;
-      } else {
-        // Fallback: check if any row exists
-        const { data: existingRows } = await supabase
-          .from("settings")
-          .select("id")
-          .limit(1);
-
-        if (existingRows && existingRows.length > 0) {
-          const { error } = await supabase
-            .from("settings")
-            .update(payload)
-            .eq("id", existingRows[0].id);
-          if (error) throw error;
-        } else {
-          const { error } = await supabase.from("settings").insert([payload]);
-          if (error) throw error;
-        }
-      }
+      await api.saveSettings(payload);
 
       setSuccessMsg("Seluruh data pengaturan profil berhasil diperbarui!");
-      router.refresh();
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err: unknown) {
       const error = err as Error;
@@ -411,7 +364,7 @@ export function SettingsTabsForm({ initialSettings }: SettingsTabsFormProps) {
                       <span>{isUploading ? "Mengunggah..." : "Pilih Foto Baru"}</span>
                       <input
                         type="file"
-                        accept="image/*"
+                        accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
                         onChange={handleFileUpload}
                         className="hidden"
                         disabled={isUploading}
@@ -557,7 +510,7 @@ export function SettingsTabsForm({ initialSettings }: SettingsTabsFormProps) {
       {/* STICKY BOTTOM SAVE ACTION BAR */}
       <div className="flex items-center justify-between pt-4 border-t border-gray-200">
         <p className="text-xs text-slate-500">
-          Perubahan langsung tersimpan ke Supabase Database secara realtime.
+          Perubahan langsung tampil di website setelah disimpan.
         </p>
 
         <button
@@ -568,7 +521,7 @@ export function SettingsTabsForm({ initialSettings }: SettingsTabsFormProps) {
           {isSubmitting ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              <span>Menyimpan ke Supabase...</span>
+              <span>Menyimpan...</span>
             </>
           ) : (
             <>

@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
 import { Bell, X, ArrowRight, Calendar } from "lucide-react";
+import { articleUrl } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
 import type { Article } from "@/types/database";
 
@@ -104,14 +104,14 @@ export function AnnouncementPopup({ announcement }: AnnouncementPopupProps) {
             Tutup untuk hari ini
           </button>
 
-          <Link
-            href={`/berita/${announcement.slug}`}
+          <a
+            href={articleUrl(announcement.slug)}
             onClick={handleDismiss}
             className="btn-3d btn-sm"
           >
             <span>Baca Selengkapnya</span>
             <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+          </a>
         </div>
       </div>
     </div>

@@ -1,25 +1,11 @@
 import React from "react";
-import { createClient } from "@/lib/supabase/server";
-import { SpecialLinksManager } from "@/components/admin/SpecialLinksManager";
-import type { SpecialLink } from "@/types/database";
+import { SpecialLinksSection } from "@/components/admin/AdminSections";
 
 export const metadata = {
   title: "Kelola Special Links | Admin SMAN 1 Halmahera Timur",
 };
 
-export const revalidate = 0;
-
-export default async function AdminSpecialLinksPage() {
-  const supabase = await createClient();
-
-  const { data: linksData } = await supabase
-    .from("special_links")
-    .select("*")
-    .order("urutan", { ascending: true })
-    .order("created_at", { ascending: true });
-
-  const links = (linksData as SpecialLink[]) || [];
-
+export default function AdminSpecialLinksPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       <div>
@@ -31,7 +17,7 @@ export default async function AdminSpecialLinksPage() {
         </p>
       </div>
 
-      <SpecialLinksManager initialLinks={links} />
+      <SpecialLinksSection />
     </div>
   );
 }

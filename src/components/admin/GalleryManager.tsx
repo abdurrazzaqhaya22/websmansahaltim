@@ -2,19 +2,17 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { Upload, Trash2, Loader2, Plus } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
 import type { GalleryItem } from "@/types/database";
 
 interface GalleryManagerProps {
   initialItems: GalleryItem[];
+  onChanged: () => void;
 }
 
-export function GalleryManager({ initialItems }: GalleryManagerProps) {
-  const router = useRouter();
-
+export function GalleryManager({ initialItems, onChanged }: GalleryManagerProps) {
   const [judulFoto, setJudulFoto] = useState("");
   const [albumName, setAlbumName] = useState("");
   const [deskripsi, setDeskripsi] = useState("");
@@ -61,41 +59,20 @@ export function GalleryManager({ initialItems }: GalleryManagerProps) {
     }
 
     setIsUploading(true);
-    const supabase = createClient();
 
     try {
       let finalImageUrl = imageUrl;
 
-      // If file chosen, upload to Supabase Storage bucket 'school-assets'
       if (selectedFile) {
-        const fileExt = selectedFile.name.split(".").pop();
-        const fileName = `gallery-${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${fileExt}`;
-        const filePath = `gallery/${fileName}`;
-
-        const { error: uploadErr } = await supabase.storage
-          .from("school-assets")
-          .upload(filePath, selectedFile);
-
-        if (uploadErr) throw uploadErr;
-
-        const { data: urlData } = supabase.storage
-          .from("school-assets")
-          .getPublicUrl(filePath);
-
-        finalImageUrl = urlData.publicUrl;
+        finalImageUrl = await api.upload(selectedFile, "gallery");
       }
 
-      // Insert record to database
-      const { error: dbErr } = await supabase.from("gallery").insert([
-        {
-          judul_foto: judulFoto.trim(),
-          album_name: albumName.trim() || null,
-          deskripsi: deskripsi || null,
-          image_url: finalImageUrl,
-        },
-      ]);
-
-      if (dbErr) throw dbErr;
+      await api.create("gallery", {
+        judul_foto: judulFoto.trim(),
+        album_name: albumName.trim() || null,
+        deskripsi: deskripsi || null,
+        image_url: finalImageUrl,
+      });
 
       setSuccessMsg("Foto berhasil ditambahkan ke galeri!");
       setJudulFoto("");
@@ -104,7 +81,7 @@ export function GalleryManager({ initialItems }: GalleryManagerProps) {
       setImageUrl("");
       setSelectedFile(null);
       setPreviewUrl("");
-      router.refresh();
+      onChanged();
     } catch (err: unknown) {
       const error = err as Error;
       setErrorMsg("Gagal mengunggah foto: " + (error?.message || "Error"));
@@ -119,10 +96,8 @@ export function GalleryManager({ initialItems }: GalleryManagerProps) {
 
     setDeletingId(id);
     try {
-      const supabase = createClient();
-      const { error } = await supabase.from("gallery").delete().eq("id", id);
-      if (error) throw error;
-      router.refresh();
+      await api.remove("gallery", id);
+      onChanged();
     } catch (err: unknown) {
       const error = err as Error;
       alert("Gagal menghapus foto: " + error.message);
@@ -138,7 +113,7 @@ export function GalleryManager({ initialItems }: GalleryManagerProps) {
         <div className="flex items-center gap-2 mb-4 pb-3 border-b border-[#F0EEE6]">
           <Plus className="w-4 h-4 text-[#B45309]" />
           <h2 className="text-sm font-bold text-[#122238] uppercase tracking-wide">
-            Unggah Foto Baru ke Supabase Storage
+            Unggah Foto Baru
           </h2>
         </div>
 
@@ -206,7 +181,7 @@ export function GalleryManager({ initialItems }: GalleryManagerProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
             <div className="space-y-2">
               <label className="text-xs font-bold text-[#122238] block">
-                Pilih File Gambar (Disimpan ke Storage Bucket)
+                Pilih File Gambar
               </label>
               <div className="flex items-center gap-2">
                 <label className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#FAF9F5] border border-[#D5D2C8] hover:bg-[#EAE8E0] rounded-lg text-xs font-semibold text-[#122238] cursor-pointer transition-colors">
@@ -214,7 +189,7 @@ export function GalleryManager({ initialItems }: GalleryManagerProps) {
                   <span>Pilih Berkas Foto</span>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
                     onChange={handleFileChange}
                     className="hidden"
                   />

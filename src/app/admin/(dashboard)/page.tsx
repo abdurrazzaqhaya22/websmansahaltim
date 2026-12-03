@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import {
@@ -9,64 +11,51 @@ import {
   ArrowUpRight,
   Settings as SettingsIcon,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { LoadError } from "@/components/LoadState";
+import { paths, useApi, type ItemResult, type ListResult } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
 import type { Article } from "@/types/database";
 
-export const metadata = {
-  title: "Dashboard Administrasi | SMAN 1 Halmahera Timur",
-};
+export default function AdminDashboardPage() {
+  const stats = useApi<ItemResult<Record<"articles" | "staff" | "gallery" | "special_links", number>>>(
+    paths.query("stats"),
+    { cached: false }
+  );
+  const recent = useApi<ListResult<Article>>(paths.query("articles", { all: 1, limit: 5 }), { cached: false });
 
-export const revalidate = 0; // Always fresh for admin
+  const articles = recent.data?.data ?? [];
+  const count = stats.data?.data;
+  const error = stats.error ?? recent.error;
 
-export default async function AdminDashboardPage() {
-  const supabase = await createClient();
-
-  const [
-    { count: totalArticles },
-    { count: totalStaff },
-    { count: totalGallery },
-    { count: totalLinks },
-    { data: recentArticles },
-  ] = await Promise.all([
-    supabase.from("articles").select("*", { count: "exact", head: true }),
-    supabase.from("staff").select("*", { count: "exact", head: true }),
-    supabase.from("gallery").select("*", { count: "exact", head: true }),
-    supabase.from("special_links").select("*", { count: "exact", head: true }),
-    supabase
-      .from("articles")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(5),
-  ]);
-
-  const articles = (recentArticles as Article[]) || [];
+  if (error) {
+    return <LoadError message={error.message} onRetry={() => { stats.reload(); recent.reload(); }} />;
+  }
 
   const statCards = [
     {
       title: "Warta & Pengumuman",
-      count: totalArticles || 0,
+      count: count?.articles ?? "…",
       href: "/admin/berita",
       icon: Newspaper,
       color: "bg-blue-50 text-blue-700 border-blue-200",
     },
     {
       title: "Guru & Tenaga Staf",
-      count: totalStaff || 0,
+      count: count?.staff ?? "…",
       href: "/admin/guru-staf",
       icon: Users,
       color: "bg-amber-50 text-amber-700 border-amber-200",
     },
     {
       title: "Foto Galeri Kegiatan",
-      count: totalGallery || 0,
+      count: count?.gallery ?? "…",
       href: "/admin/galeri",
       icon: Camera,
       color: "bg-emerald-50 text-emerald-700 border-emerald-200",
     },
     {
       title: "Special Links Aktif",
-      count: totalLinks || 0,
+      count: count?.special_links ?? "…",
       href: "/admin/special-links",
       icon: Link2,
       color: "bg-purple-50 text-purple-700 border-purple-200",
@@ -187,7 +176,9 @@ export default async function AdminDashboardPage() {
           </Link>
         </div>
 
-        {articles.length === 0 ? (
+        {recent.loading ? (
+          <div className="p-8 text-center text-xs text-gray-500">Memuat data…</div>
+        ) : articles.length === 0 ? (
           <div className="p-8 text-center text-xs text-gray-500 italic">
             Belum ada warta yang dibuat. Klik tombol di atas untuk menulis berita pertama.
           </div>
@@ -237,7 +228,7 @@ export default async function AdminDashboardPage() {
                     </td>
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <Link
-                        href={`/admin/berita/${art.id}`}
+                        href={`/admin/berita/edit?id=${art.id}`}
                         className="text-xs font-semibold text-[#122238] hover:text-[#B45309] hover:underline"
                       >
                         Sunting

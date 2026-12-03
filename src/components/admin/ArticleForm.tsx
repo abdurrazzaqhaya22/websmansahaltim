@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { ArrowLeft, Upload, Loader2, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 import { slugify } from "@/lib/utils";
 import { TipTapEditor } from "@/components/TipTapEditor";
 import type { Article } from "@/types/database";
@@ -45,7 +45,6 @@ export function ArticleForm({ initialData }: ArticleFormProps) {
     }
   };
 
-  // Upload thumbnail to Supabase Storage
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -54,24 +53,7 @@ export function ArticleForm({ initialData }: ArticleFormProps) {
     setErrorMsg("");
 
     try {
-      const supabase = createClient();
-      const fileExt = file.name.split(".").pop();
-      const fileName = `article-${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${fileExt}`;
-      const filePath = `articles/${fileName}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from("school-assets")
-        .upload(filePath, file);
-
-      if (uploadError) {
-        throw uploadError;
-      }
-
-      const { data: urlData } = supabase.storage
-        .from("school-assets")
-        .getPublicUrl(filePath);
-
-      setThumbnailUrl(urlData.publicUrl);
+      setThumbnailUrl(await api.upload(file, "articles"));
     } catch (err: unknown) {
       const error = err as Error;
       setErrorMsg("Gagal mengunggah foto: " + (error?.message || "Error"));
@@ -95,7 +77,6 @@ export function ArticleForm({ initialData }: ArticleFormProps) {
     }
 
     setIsSubmitting(true);
-    const supabase = createClient();
 
     try {
       const payload = {
@@ -106,26 +87,18 @@ export function ArticleForm({ initialData }: ArticleFormProps) {
         konten,
         thumbnail_url: thumbnailUrl,
         is_published: isPublished,
-        updated_at: new Date().toISOString(),
       };
 
       if (isEditing && initialData) {
-        const { error } = await supabase
-          .from("articles")
-          .update(payload)
-          .eq("id", initialData.id);
-
-        if (error) throw error;
+        await api.update("articles", initialData.id, payload);
         setSuccessMsg("Artikel berhasil diperbarui!");
       } else {
-        const { error } = await supabase.from("articles").insert([payload]);
-        if (error) throw error;
+        await api.create("articles", payload);
         setSuccessMsg("Artikel berhasil diterbitkan!");
       }
 
       setTimeout(() => {
         router.push("/admin/berita");
-        router.refresh();
       }, 800);
     } catch (err: unknown) {
       const error = err as Error;
@@ -242,7 +215,7 @@ export function ArticleForm({ initialData }: ArticleFormProps) {
                   <span>{isUploading ? "Mengunggah..." : "Pilih File Foto"}</span>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
                     onChange={handleFileUpload}
                     className="hidden"
                     disabled={isUploading}

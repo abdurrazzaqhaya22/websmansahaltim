@@ -2,18 +2,16 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { Plus, Edit2, Trash2, Upload, Loader2, User, X } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 import type { Staff } from "@/types/database";
 
 interface StaffManagerProps {
   initialStaff: Staff[];
+  onChanged: () => void;
 }
 
-export function StaffManager({ initialStaff }: StaffManagerProps) {
-  const router = useRouter();
-
+export function StaffManager({ initialStaff, onChanged }: StaffManagerProps) {
   // Form states
   const [editingId, setEditingId] = useState<string | null>(null);
   const [nama, setNama] = useState("");
@@ -56,22 +54,7 @@ export function StaffManager({ initialStaff }: StaffManagerProps) {
     setErrorMsg("");
 
     try {
-      const supabase = createClient();
-      const fileExt = file.name.split(".").pop();
-      const fileName = `staff-${Date.now()}.${fileExt}`;
-      const filePath = `staff/${fileName}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from("school-assets")
-        .upload(filePath, file);
-
-      if (uploadError) throw uploadError;
-
-      const { data: urlData } = supabase.storage
-        .from("school-assets")
-        .getPublicUrl(filePath);
-
-      setFotoUrl(urlData.publicUrl);
+      setFotoUrl(await api.upload(file, "staff"));
     } catch (err: unknown) {
       const error = err as Error;
       setErrorMsg("Gagal mengunggah foto staf: " + (error?.message || "Error"));
@@ -91,7 +74,6 @@ export function StaffManager({ initialStaff }: StaffManagerProps) {
     }
 
     setIsSubmitting(true);
-    const supabase = createClient();
 
     try {
       const payload = {
@@ -103,20 +85,15 @@ export function StaffManager({ initialStaff }: StaffManagerProps) {
       };
 
       if (editingId) {
-        const { error } = await supabase
-          .from("staff")
-          .update(payload)
-          .eq("id", editingId);
-        if (error) throw error;
+        await api.update("staff", editingId, payload);
         setSuccessMsg("Data staf berhasil diperbarui!");
       } else {
-        const { error } = await supabase.from("staff").insert([payload]);
-        if (error) throw error;
+        await api.create("staff", payload);
         setSuccessMsg("Staf baru berhasil ditambahkan!");
       }
 
       resetForm();
-      router.refresh();
+      onChanged();
     } catch (err: unknown) {
       const error = err as Error;
       setErrorMsg("Gagal menyimpan data staf: " + (error?.message || "Error"));
@@ -131,10 +108,8 @@ export function StaffManager({ initialStaff }: StaffManagerProps) {
 
     setDeletingId(id);
     try {
-      const supabase = createClient();
-      const { error } = await supabase.from("staff").delete().eq("id", id);
-      if (error) throw error;
-      router.refresh();
+      await api.remove("staff", id);
+      onChanged();
     } catch (err: unknown) {
       const error = err as Error;
       alert("Gagal menghapus: " + error.message);
@@ -232,7 +207,7 @@ export function StaffManager({ initialStaff }: StaffManagerProps) {
                   <span>{isUploading ? "Mengunggah..." : "Pilih Foto"}</span>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
                     onChange={handleFileUpload}
                     className="hidden"
                     disabled={isUploading}

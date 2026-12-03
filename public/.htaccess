@@ -1,0 +1,44 @@
+Options -Indexes
+DirectoryIndex index.html index.php
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Pemeriksaan SSL otomatis cPanel jangan dialihkan.
+  RewriteRule ^\.well-known/ - [L]
+
+  # Satu alamat resmi: https://smansa-haltim.sch.id (tanpa www).
+  RewriteCond %{HTTP_HOST} ^www\.smansa-haltim\.sch\.id$ [NC]
+  RewriteRule ^ https://smansa-haltim.sch.id%{REQUEST_URI} [R=301,L]
+  RewriteCond %{HTTP_HOST} ^smansa-haltim\.sch\.id$ [NC]
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://smansa-haltim.sch.id%{REQUEST_URI} [R=301,L]
+
+  # Artikel: /berita/<slug>/ disajikan oleh api/berita.php.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^berita/([A-Za-z0-9_-]+)/?$ api/berita.php?slug=$1 [L]
+
+  # Alamat edit artikel versi lama.
+  RewriteRule ^admin/berita/([0-9a-f]{8}-[0-9a-f-]{27})/?$ /admin/berita/edit/?id=$1 [R=302,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  <FilesMatch "\.(?:html|txt)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+# Berkas di _next/static bernama unik, aman disimpan lama di browser.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>

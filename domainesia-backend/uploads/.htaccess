@@ -1,0 +1,12 @@
+Options -Indexes -ExecCGI
+
+# Folder ini hanya untuk gambar. Berkas lain, termasuk PHP, tidak disajikan.
+Require all denied
+<FilesMatch "^[A-Za-z0-9_-]+\.(?i:jpe?g|png|webp|gif|avif)$">
+  Require all granted
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Cache-Control "public, max-age=2592000"
+</IfModule>

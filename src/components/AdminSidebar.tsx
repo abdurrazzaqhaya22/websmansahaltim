@@ -12,12 +12,13 @@ import {
   Settings as SettingsIcon,
   Link2,
   Handshake,
+  KeyRound,
   LogOut,
   ExternalLink,
   Menu,
   X,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 
 interface AdminSidebarProps {
   userEmail: string;
@@ -66,13 +67,16 @@ export function AdminSidebar({ userEmail }: AdminSidebarProps) {
       href: "/admin/mitra",
       icon: Handshake,
     },
+    {
+      label: "8. Ganti Password",
+      href: "/admin/akun",
+      icon: KeyRound,
+    },
   ];
 
   const handleLogout = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push("/admin/login");
-    router.refresh();
+    await api.logout().catch(() => {});
+    router.replace("/admin/login");
   };
 
   const navContent = (
@@ -115,7 +119,7 @@ export function AdminSidebar({ userEmail }: AdminSidebarProps) {
         </p>
 
         {menuItems.map((item) => {
-          const currentPath = pathname || "";
+          const currentPath = (pathname || "").replace(/\/$/, "");
           const isActive = item.exact
             ? currentPath === item.href
             : currentPath.startsWith(item.href);

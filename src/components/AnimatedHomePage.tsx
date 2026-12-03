@@ -20,6 +20,8 @@ import { GalleryLightbox } from "@/components/GalleryLightbox";
 import { HeroScene } from "@/components/HeroScene";
 import { SafeImage } from "@/components/SafeImage";
 import { Tilt } from "@/components/Tilt";
+import { LoadingBlocks } from "@/components/LoadState";
+import { articleUrl } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
 import type { Settings, Article, GalleryItem } from "@/types/database";
 
@@ -28,6 +30,8 @@ interface AnimatedHomePageProps {
   articles: Article[];
   announcements: Article[];
   gallery: GalleryItem[];
+  /** Data masih dimuat: tampilkan kotak tunggu, bukan isi cadangan. */
+  loading?: boolean;
 }
 
 const DIMENSIONS = [
@@ -128,7 +132,7 @@ function DimensionWheel() {
   );
 }
 
-export function AnimatedHomePage({ settings, articles, announcements, gallery }: AnimatedHomePageProps) {
+export function AnimatedHomePage({ settings, articles, announcements, gallery, loading = false }: AnimatedHomePageProps) {
   const greeting = useSyncExternalStore(subscribeNever, getGreeting, () => "Selamat datang");
 
   const kepsekName = settings?.nama_kepsek || "Drs. H. M. Taher, M.Pd.";
@@ -196,6 +200,7 @@ export function AnimatedHomePage({ settings, articles, announcements, gallery }:
 
         {/* Kolom kanan */}
         <aside className="grid content-start gap-6 md:grid-cols-2 min-[100rem]:grid-cols-1">
+          {loading ? <LoadingBlocks className="h-72" /> : (
           <section className="card-soft p-6">
             <div className="flex items-center gap-4">
               <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-2xl bg-slate-100 shadow-lg">
@@ -211,6 +216,7 @@ export function AnimatedHomePage({ settings, articles, announcements, gallery }:
               Baca sambutan <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </section>
+          )}
 
           <DimensionWheel />
 
@@ -221,10 +227,10 @@ export function AnimatedHomePage({ settings, articles, announcements, gallery }:
               </h2>
               <div className="mt-3 space-y-2">
                 {announcements.slice(0, 2).map((item) => (
-                  <Link key={item.id} href={`/berita/${item.slug}`} className="block rounded-2xl bg-slate-100 p-4 hover:bg-slate-200">
+                  <a key={item.id} href={articleUrl(item.slug)} className="block rounded-2xl bg-slate-100 p-4 hover:bg-slate-200">
                     <span className="text-xs text-slate-500">{formatDate(item.created_at)}</span>
                     <span className="mt-1 line-clamp-2 block text-sm font-semibold leading-snug">{item.judul}</span>
-                  </Link>
+                  </a>
                 ))}
               </div>
             </section>
@@ -246,7 +252,9 @@ export function AnimatedHomePage({ settings, articles, announcements, gallery }:
 
       <section>
         <SectionTitle title="Kabar terbaru" href="/berita" link="Semua berita" />
-        {articles.length === 0 ? (
+        {loading ? (
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3"><LoadingBlocks count={3} className="h-96" /></div>
+        ) : articles.length === 0 ? (
           <p className="card-soft p-12 text-center text-slate-500">Belum ada berita yang dipublikasikan.</p>
         ) : (
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
@@ -284,7 +292,7 @@ export function AnimatedHomePage({ settings, articles, announcements, gallery }:
 
       <section>
         <SectionTitle title="Potret SMANSA" href="/galeri" link="Buka galeri" />
-        <GalleryLightbox items={gallery} featured />
+        {loading ? <LoadingBlocks className="h-80" /> : <GalleryLightbox items={gallery} featured />}
       </section>
 
       <section className="flex items-center justify-between gap-12 overflow-hidden rounded-[2.25rem] bg-gradient-to-br from-[#0a73ff] to-[#004fc4] p-8 text-white shadow-[inset_0_2px_0_rgb(255_255_255/0.35),0_24px_44px_-20px_rgb(0_70_190/0.7)] sm:p-12">

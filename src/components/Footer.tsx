@@ -1,4 +1,6 @@
-import React from "react";
+"use client";
+
+import React, { useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { SafeImage } from "@/components/SafeImage";
@@ -10,8 +12,11 @@ interface FooterProps {
   mitraList?: Mitra[];
 }
 
+const subscribeNever = () => () => {};
+
 export function Footer({ settings, mitraList = [] }: FooterProps) {
-  const currentYear = new Date().getFullYear();
+  // Halaman dibuat saat build, jadi tahun dibaca di browser.
+  const currentYear = useSyncExternalStore(subscribeNever, () => new Date().getFullYear(), () => null);
 
   return (
     <footer className="mt-auto border-t border-white bg-white/60">

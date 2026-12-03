@@ -42,3 +42,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# salinan isi situs untuk diunggah ke cPanel (scripts/export-supabase.mjs)
+/domainesia-backend/data.sql
+/domainesia-backend/uploads/*
+!/domainesia-backend/uploads/.htaccess
+*.zip
+
+# rahasia server: koneksi database dan hash password admin
+config.local.php*
+/domainesia-backend/admin-awal.sql
+error_log

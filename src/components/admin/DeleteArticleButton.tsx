@@ -1,17 +1,16 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Trash2, Loader2 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 
 interface DeleteArticleButtonProps {
   id: string;
   judul: string;
+  onDeleted: () => void;
 }
 
-export function DeleteArticleButton({ id, judul }: DeleteArticleButtonProps) {
-  const router = useRouter();
+export function DeleteArticleButton({ id, judul, onDeleted }: DeleteArticleButtonProps) {
   const [isDeleting, setIsDeleting] = useState(false);
 
   const handleDelete = async () => {
@@ -20,15 +19,10 @@ export function DeleteArticleButton({ id, judul }: DeleteArticleButtonProps) {
 
     setIsDeleting(true);
     try {
-      const supabase = createClient();
-      const { error } = await supabase.from("articles").delete().eq("id", id);
-      if (error) {
-        alert("Gagal menghapus artikel: " + error.message);
-      } else {
-        router.refresh();
-      }
-    } catch {
-      alert("Terjadi kesalahan sistem saat menghapus.");
+      await api.remove("articles", id);
+      onDeleted();
+    } catch (err) {
+      alert("Gagal menghapus artikel: " + (err as Error).message);
     } finally {
       setIsDeleting(false);
     }

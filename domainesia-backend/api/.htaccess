@@ -1,0 +1,14 @@
+Options -Indexes
+
+# Berkas config.* (termasuk salinannya) dan .user.ini hanya dipakai dari dalam,
+# tidak boleh dibuka langsung.
+<FilesMatch "^(config\..*|\.user\.ini|error_log)$">
+  Require all denied
+</FilesMatch>
+
+# Sebagian hosting membuang header Authorization sebelum sampai ke PHP.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+</IfModule>

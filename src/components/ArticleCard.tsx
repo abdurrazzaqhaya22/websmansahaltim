@@ -1,8 +1,8 @@
 import React from "react";
-import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { SafeImage } from "@/components/SafeImage";
 import { Tilt } from "@/components/Tilt";
+import { articleUrl } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
 import type { Article } from "@/types/database";
 
@@ -38,9 +38,9 @@ export function ArticleCard({ article }: ArticleCardProps) {
         <div className="flex flex-1 flex-col p-4">
           <p className="text-xs text-slate-500">{formatDate(article.created_at)}</p>
           <h3 className="mt-2 line-clamp-3 text-lg font-semibold leading-snug group-hover:text-[#005bd3]">
-            <Link href={`/berita/${article.slug}`} className="after:absolute after:inset-0 after:rounded-[1.75rem]">
+            <a href={articleUrl(article.slug)} className="after:absolute after:inset-0 after:rounded-[1.75rem]">
               {article.judul}
-            </Link>
+            </a>
           </h3>
           <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-600">
             {article.ringkasan ||

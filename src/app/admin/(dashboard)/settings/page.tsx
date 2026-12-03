@@ -1,25 +1,11 @@
 import React from "react";
-import { createClient } from "@/lib/supabase/server";
-import { SettingsTabsForm } from "@/components/admin/SettingsTabsForm";
-import type { Settings } from "@/types/database";
+import { SettingsSection } from "@/components/admin/AdminSections";
 
 export const metadata = {
   title: "Pengaturan Profil & Sekolah | Admin SMAN 1 Halmahera Timur",
 };
 
-export const revalidate = 0;
-
-export default async function AdminSettingsPage() {
-  const supabase = await createClient();
-
-  const { data: settingsData } = await supabase
-    .from("settings")
-    .select("*")
-    .limit(1)
-    .maybeSingle();
-
-  const settings = settingsData as Settings | null;
-
+export default function AdminSettingsPage() {
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
       <div>
@@ -31,7 +17,7 @@ export default async function AdminSettingsPage() {
         </p>
       </div>
 
-      <SettingsTabsForm initialSettings={settings} />
+      <SettingsSection />
     </div>
   );
 }

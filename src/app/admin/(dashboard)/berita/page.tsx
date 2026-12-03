@@ -1,46 +1,25 @@
-import React from "react";
+"use client";
+
+import React, { Suspense } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { PlusCircle, Search, Edit3, Eye } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { LoadError } from "@/components/LoadState";
+import { articleUrl, paths, useApi, type ListResult } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
 import { DeleteArticleButton } from "@/components/admin/DeleteArticleButton";
 import type { Article } from "@/types/database";
 
-export const metadata = {
-  title: "Kelola Berita & Pengumuman | Admin SMAN 1 Halmahera Timur",
-};
+function ArticleList() {
+  const searchParams = useSearchParams();
+  const q = searchParams.get("q") || "";
+  const tipe = searchParams.get("tipe") || "semua";
 
-export const revalidate = 0;
-
-interface AdminBeritaProps {
-  searchParams: Promise<{
-    q?: string;
-    tipe?: string;
-  }>;
-}
-
-export default async function AdminBeritaPage({ searchParams }: AdminBeritaProps) {
-  const resolvedSearchParams = await searchParams;
-  const q = resolvedSearchParams.q || "";
-  const tipe = resolvedSearchParams.tipe || "semua";
-
-  const supabase = await createClient();
-
-  let query = supabase
-    .from("articles")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (tipe === "berita" || tipe === "pengumuman") {
-    query = query.eq("tipe", tipe);
-  }
-
-  if (q) {
-    query = query.ilike("judul", `%${q}%`);
-  }
-
-  const { data: articlesData } = await query;
-  const articles = (articlesData as Article[]) || [];
+  const { data, loading, error, reload } = useApi<ListResult<Article>>(
+    paths.query("articles", { all: 1, q, tipe: tipe === "semua" ? undefined : tipe }),
+    { cached: false }
+  );
+  const articles = data?.data ?? [];
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
@@ -76,7 +55,7 @@ export default async function AdminBeritaPage({ searchParams }: AdminBeritaProps
                 : "text-gray-600 hover:text-black"
             }`}
           >
-            Semua ({articles.length})
+            Semua
           </Link>
           <Link
             href="/admin/berita?tipe=berita"
@@ -101,7 +80,7 @@ export default async function AdminBeritaPage({ searchParams }: AdminBeritaProps
         </div>
 
         {/* Search */}
-        <form method="GET" action="/admin/berita" className="relative w-full sm:w-72">
+        <form method="GET" action="/admin/berita/" className="relative w-full sm:w-72">
           {tipe !== "semua" && <input type="hidden" name="tipe" value={tipe} />}
           <input
             type="text"
@@ -116,7 +95,11 @@ export default async function AdminBeritaPage({ searchParams }: AdminBeritaProps
 
       {/* Table */}
       <div className="bg-white rounded-xl border border-[#E2DFD5] shadow-2xs overflow-hidden">
-        {articles.length === 0 ? (
+        {error && !data ? (
+          <LoadError message={error.message} onRetry={reload} />
+        ) : loading ? (
+          <div className="p-12 text-center text-xs text-gray-500">Memuat data…</div>
+        ) : articles.length === 0 ? (
           <div className="p-12 text-center text-xs text-gray-500 italic">
             Belum ada artikel yang cocok dengan pencarian Anda.
           </div>
@@ -172,23 +155,23 @@ export default async function AdminBeritaPage({ searchParams }: AdminBeritaProps
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-2">
                         {art.is_published && (
-                          <Link
-                            href={`/berita/${art.slug}`}
+                          <a
+                            href={articleUrl(art.slug)}
                             target="_blank"
                             className="p-1.5 text-gray-500 hover:text-[#122238] rounded hover:bg-[#EAE8E0] transition-colors"
                             title="Lihat Halaman Publik"
                           >
                             <Eye className="w-3.5 h-3.5" />
-                          </Link>
+                          </a>
                         )}
                         <Link
-                          href={`/admin/berita/${art.id}`}
+                          href={`/admin/berita/edit?id=${art.id}`}
                           className="p-1.5 text-blue-600 hover:text-blue-800 rounded hover:bg-blue-50 transition-colors"
                           title="Sunting Artikel"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </Link>
-                        <DeleteArticleButton id={art.id} judul={art.judul} />
+                        <DeleteArticleButton id={art.id} judul={art.judul} onDeleted={reload} />
                       </div>
                     </td>
                   </tr>
@@ -202,3 +185,10 @@ export default async function AdminBeritaPage({ searchParams }: AdminBeritaProps
   );
 }
 
+export default function AdminBeritaPage() {
+  return (
+    <Suspense fallback={<p className="p-10 text-center text-xs text-gray-500">Memuat data…</p>}>
+      <ArticleList />
+    </Suspense>
+  );
+}

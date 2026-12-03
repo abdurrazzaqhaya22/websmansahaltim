@@ -1,14 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Plus, Edit2, Trash2, ExternalLink, Loader2, X } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 import { DynamicIcon } from "@/components/DynamicIcon";
 import type { SpecialLink } from "@/types/database";
 
 interface SpecialLinksManagerProps {
   initialLinks: SpecialLink[];
+  onChanged: () => void;
 }
 
 const AVAILABLE_ICONS = [
@@ -27,9 +27,7 @@ const AVAILABLE_ICONS = [
   "Calendar",
 ];
 
-export function SpecialLinksManager({ initialLinks }: SpecialLinksManagerProps) {
-  const router = useRouter();
-
+export function SpecialLinksManager({ initialLinks, onChanged }: SpecialLinksManagerProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [namaLink, setNamaLink] = useState("");
   const [urlTujuan, setUrlTujuan] = useState("");
@@ -73,7 +71,6 @@ export function SpecialLinksManager({ initialLinks }: SpecialLinksManagerProps) 
     }
 
     setIsSubmitting(true);
-    const supabase = createClient();
 
     try {
       const payload = {
@@ -85,20 +82,15 @@ export function SpecialLinksManager({ initialLinks }: SpecialLinksManagerProps) 
       };
 
       if (editingId) {
-        const { error } = await supabase
-          .from("special_links")
-          .update(payload)
-          .eq("id", editingId);
-        if (error) throw error;
+        await api.update("special_links", editingId, payload);
         setSuccessMsg("Tautan khusus berhasil diperbarui!");
       } else {
-        const { error } = await supabase.from("special_links").insert([payload]);
-        if (error) throw error;
+        await api.create("special_links", payload);
         setSuccessMsg("Tautan khusus baru berhasil ditambahkan!");
       }
 
       resetForm();
-      router.refresh();
+      onChanged();
     } catch (err: unknown) {
       const error = err as Error;
       setErrorMsg("Gagal menyimpan tautan: " + (error?.message || "Error"));
@@ -113,10 +105,8 @@ export function SpecialLinksManager({ initialLinks }: SpecialLinksManagerProps) 
 
     setDeletingId(id);
     try {
-      const supabase = createClient();
-      const { error } = await supabase.from("special_links").delete().eq("id", id);
-      if (error) throw error;
-      router.refresh();
+      await api.remove("special_links", id);
+      onChanged();
     } catch (err: unknown) {
       const error = err as Error;
       alert("Gagal menghapus tautan: " + error.message);
