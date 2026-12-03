@@ -150,15 +150,15 @@ export function AnimatedHomePage({ settings, articles, announcements, gallery }:
 
   return (
     <div className="space-y-12">
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid gap-6 min-[100rem]:grid-cols-[minmax(0,1fr)_320px]">
         {/* Kolom utama */}
         <div className="min-w-0 space-y-10">
           <section className="sky-panel relative overflow-hidden rounded-[2.25rem] md:min-h-[500px]">
-            <div className="relative z-10 p-7 pb-0 sm:p-10 sm:pb-0 md:max-w-[47%] md:pr-0 md:pb-10 lg:py-14">
+            <div className="relative z-10 p-7 pb-0 sm:p-10 sm:pb-0 md:max-w-[47%] md:pr-0 md:pb-10">
               <p className="font-medium text-[#004aad]">{greeting}, sobat SMANSA!</p>
               <h1 className="mt-3 text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl 2xl:text-[3.4rem]">
                 Pendidikan Berkarakter,{" "}
-                <span className="text-[#0060e0]">Unggul &amp; Mandiri.</span>
+                <span className="block text-[#0060e0]">Unggul &amp; Mandiri.</span>
               </h1>
               <p className="mt-5 max-w-sm leading-relaxed text-slate-700">
                 Portal resmi SMA Negeri 1 Halmahera Timur. Tempat belajar yang berakar pada integritas, budi pekerti luhur, dan daya saing di Maluku Utara.
@@ -195,7 +195,7 @@ export function AnimatedHomePage({ settings, articles, announcements, gallery }:
         </div>
 
         {/* Kolom kanan */}
-        <aside className="grid content-start gap-6 md:grid-cols-2 xl:grid-cols-1">
+        <aside className="grid content-start gap-6 md:grid-cols-2 min-[100rem]:grid-cols-1">
           <section className="card-soft p-6">
             <div className="flex items-center gap-4">
               <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-2xl bg-slate-100 shadow-lg">
@@ -206,7 +206,7 @@ export function AnimatedHomePage({ settings, articles, announcements, gallery }:
                 <p className="mt-1 text-xs text-slate-500">Kepala Sekolah</p>
               </div>
             </div>
-            <p className="mt-4 line-clamp-4 text-sm leading-relaxed text-slate-700">{sambutan}</p>
+            <p className="mt-4 line-clamp-4 text-sm md:line-clamp-9 min-[100rem]:line-clamp-4 leading-relaxed text-slate-700">{sambutan}</p>
             <Link href="/profil#sambutan" className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-[#005bd3] hover:underline">
               Baca sambutan <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -215,7 +215,7 @@ export function AnimatedHomePage({ settings, articles, announcements, gallery }:
           <DimensionWheel />
 
           {announcements.length > 0 && (
-            <section className="card-soft p-6 md:col-span-2 xl:col-span-1">
+            <section className="card-soft p-6 md:col-span-2 min-[100rem]:col-span-1">
               <h2 className="flex items-center gap-2 font-bold">
                 <Bell className="h-5 w-5 text-[#f39208]" aria-hidden="true" /> Pengumuman
               </h2>
